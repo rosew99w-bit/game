@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mail Submit Task</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f9; text-align: center; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: #0088cc; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        #status { margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Mail Submit Task</h2>
+    <p>নিচের বক্সে আপনার ব্যবহৃত ইমেইলটি লিখে সাবমিট করুন:</p>
+    
+    <input type="email" id="userEmail" placeholder="example@mail.com" required>
+    <button onclick="submitTask()">Submit Mail</button>
+
+    <div id="status"></div>
+</div>
+
+<script>
+    // Telegram WebApp ইনিশিয়ালাইজ করা
+    const tg = window.Telegram.WebApp;
+    tg.expand(); // ফুলস্ক্রিন করা
+
+    // Telegram থেকে ইউজার ডাটা নেওয়া
+    const telegramUser = tg.initDataUnsafe?.user;
+    const userId = telegramUser ? telegramUser.id : "Test_User_123";
+
+    async function submitTask() {
+        const email = document.getElementById('userEmail').value;
+        const statusDiv = document.getElementById('status');
+
+        if (!email) {
+            statusDiv.style.color = 'red';
+            statusDiv.innerText = 'দয়া করে একটি সঠিক ইমেইল লিখুন!';
+            return;
+        }
+
+        statusDiv.style.color = 'blue';
+        statusDiv.innerText = 'সাবমিট হচ্ছে...';
+
+        try {
+            // আপনার ব্যাকএন্ড সার্ভারের URL এখানে বসাবেন
+            const response = await fetch('http://localhost:5000/api/submit-task', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: userId,
+                    emailSubmitted: email,
+                    taskId: 101
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                statusDiv.style.color = 'green';
+                statusDiv.innerText = result.message;
+                document.getElementById('userEmail').value = '';
+            } else {
+                statusDiv.style.color = 'red';
+                statusDiv.innerText = result.message;
+            }
+        } catch (error) {
+            statusDiv.style.color = 'red';
+            statusDiv.innerText = 'সার্ভারে সমস্যা হয়েছে, আবার চেষ্টা করুন।';
+        }
+    }
+</script>
+
+</body>
+</html>
